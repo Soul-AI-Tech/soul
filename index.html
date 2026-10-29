@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soul</title>
+<style>
+  :root { --bg:#f7f7f6; --fg:#111; --dim:#8c8c8c; --line:rgba(0,0,0,.05); --cell:16px; }
+  * { box-sizing:border-box; margin:0; }
+  html, body { height:100%; overflow:hidden; background:var(--bg); color:var(--fg); }
+  body {
+    font:13px/1.2 ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  canvas { position:fixed; inset:0; width:100%; height:100%; }
+  .veil { position:fixed; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse 40% 24% at 50% 52%, rgba(247,247,246,.9) 30%, rgba(247,247,246,.5) 65%, transparent 100%); }
+  main { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:36px; padding:0 16px; }
+  h1 { font:200 clamp(36px,7vw,84px)/1 "Helvetica Neue", Inter, system-ui, sans-serif; letter-spacing:-.045em; text-align:center; }
+  .box { width:min(680px,100%); height:96px; padding:18px 20px; border:1px solid rgba(0,0,0,.08); border-radius:18px;
+    background:rgba(255,255,255,.55); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    box-shadow:0 8px 40px rgba(0,0,0,.05); display:flex; flex-direction:column; justify-content:space-between; color:var(--dim); }
+  .box .row { display:flex; justify-content:space-between; align-items:center; font-size:12px; }
+  .box .go { width:36px; height:28px; border-radius:8px; background:rgba(0,0,0,.06); display:grid; place-items:center; }
+  .cur { animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+  .pill { position:fixed; top:16px; left:50%; transform:translateX(-50%); padding:9px 16px; border-radius:10px;
+    background:rgba(255,255,255,.7); border:1px solid rgba(0,0,0,.06); box-shadow:0 4px 20px rgba(0,0,0,.05); font:13px system-ui; color:#666; }
+  footer a { color:inherit; text-decoration:underline; text-underline-offset:2px; }
+  footer { position:fixed; bottom:16px; left:16px; right:16px; display:flex; justify-content:space-between; color:var(--dim); letter-spacing:.08em; text-transform:uppercase; font-size:11px; }
+  main { gap:22px; }
+  .chip { display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:99px; background:rgba(255,255,255,.7); border:1px solid rgba(0,0,0,.07); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#555; }
+  .chip i { width:6px; height:6px; border-radius:50%; background:#3cb54a; animation:pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity:.25; transform:scale(.7); } }
+  .tags { list-style:none; padding:0; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:4px; }
+  .tags li { padding:6px 12px; border-radius:99px; border:1px solid rgba(0,0,0,.08); background:rgba(255,255,255,.55); font-size:11px; color:#666; }
+  @media (max-width:560px) { .tags li:nth-child(n+3) { display:none; } }
+  .mode { position:fixed; z-index:10; top:16px; right:16px; width:38px; height:38px; border-radius:50%; cursor:pointer; font:16px/1 system-ui;
+    background:rgba(255,255,255,.7); border:1px solid rgba(0,0,0,.08); color:#555; box-shadow:0 4px 20px rgba(0,0,0,.05); }
+  main { pointer-events:none; }
+  main .box, main .tags { pointer-events:auto; }
+  .mode:hover { transform:scale(1.06); }
+  [data-theme=dark] { --bg:#000; --fg:#f2f2f2; --dim:#8c8c92; }
+  [data-theme=dark] body { background-color:#000; }
+  [data-theme=dark] .veil { background:radial-gradient(ellipse 40% 24% at 50% 52%, rgba(0,0,0,.9) 30%, rgba(0,0,0,.5) 65%, transparent 100%); }
+  [data-theme=dark] .box { background:rgba(22,22,24,.6); border-color:rgba(255,255,255,.12); box-shadow:0 8px 40px rgba(0,0,0,.5); }
+  [data-theme=dark] .box .go { background:rgba(255,255,255,.1); }
+  [data-theme=dark] .pill, [data-theme=dark] .mode { background:rgba(30,30,32,.75); border-color:rgba(255,255,255,.12); color:#bbb; box-shadow:none; }
+  [data-theme=dark] .chip { background:rgba(30,30,32,.75); border-color:rgba(255,255,255,.12); color:#bbb; }
+  [data-theme=dark] .tags li { background:rgba(30,30,32,.6); border-color:rgba(255,255,255,.12); color:#aaa; }
+</style>
+<script>
+  (function () {                                   // pick the theme before first paint
+    var t; try { t = localStorage.getItem('soul-theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="veil"></div>
+<div class="pill">Soul</div>
+<button class="mode" id="mode" type="button" aria-label="Toggle dark mode" aria-pressed="false">☾</button>
+<main>
+  <div class="chip"><i></i>Early access opening soon</div>
+  <h1>soul is coming soon</h1>
+  <div class="box">
+    <span>Ask Soul anything<span class="cur">_</span></span>
+    <div class="row"><span>+ &nbsp; ◦</span><span style="display:flex;gap:14px;align-items:center">launching soon <span class="go">↗</span></span></div>
+  </div>
+  <ul class="tags"><li>Private by default</li><li>Remembers what matters</li><li>Built for slow, honest answers</li></ul>
+</main>
+<footer><span></span><span>© 2026 Soul. All rights reserved. · <a href="NOTICE">Credits</a></span></footer>
+<script src="ocean.js"></script>
+<script>
+  (function () {
+    var b = document.getElementById('mode'), root = document.documentElement;
+    function sync() { var d = root.dataset.theme === 'dark'; b.textContent = d ? '☀' : '☾'; b.setAttribute('aria-pressed', d); }
+    b.addEventListener('click', function () {
+      var t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = t; try { localStorage.setItem('soul-theme', t); } catch (e) {}
+      window.setSoulTheme(t); sync();
+    });
+    sync();
+  })();
+</script>
+</body>
+</html>
