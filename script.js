@@ -260,3 +260,12 @@
     m.hidden = !BOOKING_URL && !local;
   });
 })();
+
+// Arriving from the other page: start at the top and glide to the section.
+addEventListener('load', () => {
+  const target = location.hash && document.getElementById(location.hash.slice(1));
+  if (!target || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return;
+  scrollTo({ top: 0, behavior: 'instant' });
+  setTimeout(() => target.scrollIntoView({ behavior: 'smooth' }), 350);
+});

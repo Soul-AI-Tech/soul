@@ -131,3 +131,11 @@
   header nav .book { border-color:var(--ember); white-space:nowrap; }
   @media (max-width:480px) { header { padding-inline:14px 8px; } header nav { gap:6px; } header nav .btn { padding-inline:9px; } header .lock { height:20px; } }
   @media (max-width:340px) { header .lock { height:17px; } header nav .btn { padding-inline:7px; font-size:11px; } }
+  /* one page slides into the next */
+  @media (prefers-reduced-motion:no-preference) {
+    @view-transition { navigation:auto; }
+    ::view-transition-old(root) { animation:.25s ease both leave; }
+    ::view-transition-new(root) { animation:.45s cubic-bezier(.2,.7,.2,1) both arrive; }
+    @keyframes leave { to { opacity:0; translate:0 -24px; } }
+    @keyframes arrive { from { opacity:0; translate:0 40px; } }
+  }
