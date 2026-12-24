@@ -117,3 +117,8 @@
   @media (max-width:760px) { .mosaic { grid-template-columns:repeat(6,minmax(0,1fr)); } .mosaic b:nth-child(n+19) { display:none; } }
   /* card light */
   .card:hover { background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%), rgba(255,106,61,.18), transparent 70%), var(--ink); }
+  .split:hover .scene { rotate:0deg; }
+
+  /* founder booking */
+  .meet { text-align:center; padding-block:clamp(72px,10vw,120px); border-top:1px solid var(--line); }
+  .meet p { color:var(--dim); margin:16px auto 28px; max-width:28em; }

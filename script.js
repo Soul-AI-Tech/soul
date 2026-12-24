@@ -106,7 +106,7 @@
   }
 
   // The looped ring, turning in three dimensions.
-  document.querySelectorAll('svg.orb').forEach((old, n) => {
+  document.querySelectorAll('.split:not(#before):not(#during):not(#after) svg.orb').forEach((old, n) => {
     const c = el('canvas', 'orb'); c.width = c.height = 640;
     old.replaceWith(c);
     const g = c.getContext('2d');
@@ -162,5 +162,101 @@
       card.style.setProperty('--mx', (px + .5) * 100 + '%'); card.style.setProperty('--my', (py + .5) * 100 + '%');
     });
     card.addEventListener('pointerleave', () => card.style.transform = '');
+  });
+})();
+
+// Before, during and after a meeting each have their own animation.
+(() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TAU = Math.PI * 2, ember = a => `rgba(255,106,61,${a})`, paper = a => `rgba(246,244,238,${a})`;
+  // tilt a 3D point and project it onto the 640px canvas
+  const project = (x, y, z, turn, tilt) => {
+    [x, z] = [x * Math.cos(turn) - z * Math.sin(turn), x * Math.sin(turn) + z * Math.cos(turn)];
+    [y, z] = [y * Math.cos(tilt) - z * Math.sin(tilt), y * Math.sin(tilt) + z * Math.cos(tilt)];
+    const k = 4 / (4 + z);
+    return [320 + x * k * 200, 320 + y * k * 200, k];
+  };
+  const line = (g, pts, style, width = 1.5) => {
+    g.beginPath(); pts.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y));
+    g.strokeStyle = style; g.lineWidth = width; g.stroke();
+  };
+  const dot = (g, [x, y, k], r, style) => { g.beginPath(); g.arc(x, y, r * k, 0, TAU); g.fillStyle = style; g.fill(); };
+  const circle = (r, y, turn, tilt) => Array.from({ length: 73 }, (_, i) => project(Math.cos(i / 72 * TAU) * r, y, Math.sin(i / 72 * TAU) * r, turn, tilt));
+
+  const scenes = {
+    // Joining: the bot spirals in along its orbit and takes a seat in the call.
+    before(g, t) {
+      const turn = t * .12, tilt = -.62;
+      line(g, circle(.55, 0, turn, tilt), paper(.6), 2);
+      [1, 1.35].forEach(r => line(g, circle(r, 0, turn, tilt), ember(.25)));
+      for (let i = 0; i < 4; i++) {
+        const a = i / 4 * TAU;
+        dot(g, project(Math.cos(a) * .55, 0, Math.sin(a) * .55, turn, tilt), 17, paper(1));
+      }
+      const p = (t / 4) % 1, ease = 1 - (1 - Math.min(1, p * 1.35)) ** 3;
+      const at = q => { const r = 1.5 - .95 * q, a = TAU * (.125 + 1.5 * (1 - q)); return project(Math.cos(a) * r, 0, Math.sin(a) * r, turn, tilt); };
+      line(g, Array.from({ length: 30 }, (_, i) => at(Math.max(0, ease - i * .012))), ember(.8), 4);
+      dot(g, at(ease), 22, ember(1));
+      if (p > .74) line(g, circle(.55 + (p - .74) * 2.6, 0, turn, tilt), ember(1 - (p - .74) / .26), 3);
+    },
+    // Listening: a globe of rings that ripples as people speak.
+    during(g, t) {
+      const speak = .5 + .5 * Math.sin(t * 2.3) * Math.sin(t * .9);
+      for (let j = 1; j < 16; j++) {
+        const lat = j / 16 * Math.PI;
+        line(g, Array.from({ length: 91 }, (_, i) => {
+          const a = i / 90 * TAU, r = 1.15 * (1 + .2 * speak * Math.sin(a * 6 + t * 4) * Math.sin(lat * 5 - t * 3));
+          return project(Math.sin(lat) * Math.cos(a) * r, Math.cos(lat) * r, Math.sin(lat) * Math.sin(a) * r, t * .25, -.35);
+        }), ember(.2 + .6 * Math.sin(lat)));
+      }
+    },
+    // Sorting: scattered notes settle into a checklist and get ticked.
+    after(g, t) {
+      const p = (t / 7) % 1, fade = Math.min(1, (1 - p) * 9, p * 9);
+      const turn = Math.sin(t * .5) * .35;
+      for (let row = 0; row < 4; row++) {
+        const q = Math.min(1, Math.max(0, p * 2.6 - row * .18)), e = q * q * (3 - 2 * q), m = 1 - e;
+        const ox = Math.sin(row * 7.3) * .9 * m, oy = (row - 1.5) * .55 + Math.cos(row * 4.1) * .7 * m, oz = Math.sin(row * 2.9) * 1.1 * m, spin = (row % 2 ? 1 : -1) * 2.2 * m;
+        const at = (x, y) => project(ox + x * Math.cos(spin) - y * Math.sin(spin), oy + x * Math.sin(spin) + y * Math.cos(spin), oz, turn, -.18);
+        line(g, [at(-1.2, -.2), at(1.2, -.2), at(1.2, .2), at(-1.2, .2), at(-1.2, -.2)], paper(.45 * fade), 2);
+        line(g, [at(-.6, 0), at(.95 - row % 2 * .35, 0)], paper(.8 * fade), 6);
+        const done = p > .5 + row * .08;
+        if (done) line(g, [at(-1.05, 0), at(-.95, .09), at(-.78, -.1)], ember(fade), 7);
+        else dot(g, at(-.92, 0), 8, ember(.5 * fade));
+      }
+    }
+  };
+  // the moment each shows when motion is turned off
+  const rest = { before: 3.4, during: 1, after: 6 };
+
+  Object.entries(scenes).forEach(([id, scene]) => {
+    const old = document.querySelector(`#${id} svg.orb`);
+    if (!old) return;
+    const c = document.createElement('canvas');
+    c.className = 'orb scene'; c.width = c.height = 640; c.setAttribute('aria-hidden', 'true');
+    old.replaceWith(c);
+    const g = c.getContext('2d');
+    g.lineJoin = g.lineCap = 'round';
+    const draw = t => { g.clearRect(0, 0, 640, 640); scene(g, t); };
+    if (still) return draw(rest[id]);
+    let raf = 0, t0 = 0;
+    new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(raf);
+      if (!e.isIntersecting) return;
+      const tick = now => { t0 ||= now; draw((now - t0) / 1000); raf = requestAnimationFrame(tick); };
+      raf = requestAnimationFrame(tick);
+    }).observe(c);
+  });
+})();
+
+// Founder booking: paste the public booking page link here to show the section.
+(() => {
+  const BOOKING_URL = 'https://calendar.app.google/Nbzjtdr2pnFAzxAaA';
+  const local = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+  document.querySelectorAll('.meet').forEach(m => {
+    const a = m.querySelector('[data-book]');
+    if (BOOKING_URL) a.href = BOOKING_URL;
+    else if (local) a.textContent = 'Booking link goes here';
+    m.hidden = !BOOKING_URL && !local;
   });
 })();
