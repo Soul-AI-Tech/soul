@@ -128,3 +128,6 @@
   .doc h1 { font-size:clamp(34px,6vw,56px); } .doc h2 { font-size:21px; margin:36px 0 10px; }
   .doc p, .doc li { color:var(--dim); line-height:1.6; margin-bottom:10px; } .doc ul { padding-left:20px; }
   .doc .draft { border:1px solid var(--ember); color:var(--fg); padding:12px 16px; margin-top:20px; }
+  header nav .book { border-color:var(--ember); white-space:nowrap; }
+  @media (max-width:480px) { header { padding-inline:14px 8px; } header nav { gap:6px; } header nav .btn { padding-inline:9px; } header .lock { height:20px; } }
+  @media (max-width:340px) { header .lock { height:17px; } header nav .btn { padding-inline:7px; font-size:11px; } }
