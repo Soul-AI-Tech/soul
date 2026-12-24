@@ -117,3 +117,14 @@
   @media (max-width:760px) { .mosaic { grid-template-columns:repeat(6,minmax(0,1fr)); } .mosaic b:nth-child(n+19) { display:none; } }
   /* card light */
   .card:hover { background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%), rgba(255,106,61,.18), transparent 70%), var(--ink); }
+  .split:hover .scene { rotate:0deg; }
+
+  /* founder booking */
+  .meet { text-align:center; padding-block:clamp(72px,10vw,120px); border-top:1px solid var(--line); }
+  .meet p { color:var(--dim); margin:16px auto 28px; max-width:28em; }
+  .legal { display:flex; gap:20px; } .legal a { color:inherit; }
+  header.plain { justify-content:flex-start; }
+  .doc { max-width:760px; margin:0 auto; padding-block:64px; }
+  .doc h1 { font-size:clamp(34px,6vw,56px); } .doc h2 { font-size:21px; margin:36px 0 10px; }
+  .doc p, .doc li { color:var(--dim); line-height:1.6; margin-bottom:10px; } .doc ul { padding-left:20px; }
+  .doc .draft { border:1px solid var(--ember); color:var(--fg); padding:12px 16px; margin-top:20px; }
