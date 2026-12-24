@@ -122,3 +122,9 @@
   /* founder booking */
   .meet { text-align:center; padding-block:clamp(72px,10vw,120px); border-top:1px solid var(--line); }
   .meet p { color:var(--dim); margin:16px auto 28px; max-width:28em; }
+  .legal { display:flex; gap:20px; } .legal a { color:inherit; }
+  header.plain { justify-content:flex-start; }
+  .doc { max-width:760px; margin:0 auto; padding-block:64px; }
+  .doc h1 { font-size:clamp(34px,6vw,56px); } .doc h2 { font-size:21px; margin:36px 0 10px; }
+  .doc p, .doc li { color:var(--dim); line-height:1.6; margin-bottom:10px; } .doc ul { padding-left:20px; }
+  .doc .draft { border:1px solid var(--ember); color:var(--fg); padding:12px 16px; margin-top:20px; }
